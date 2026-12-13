@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>VortexLoop Pro - Auto Video Looper</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #151f32;
+      --card-border: #26344f;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --gold: #fbbf24;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 14px 16px;
+      border-radius: 16px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      color: var(--gold);
+      font-weight: 600;
+      letter-spacing: 0.8px;
+    }
+
+    .wake-badge {
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      font-weight: 600;
+    }
+
+    .player-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 20px;
+      cursor: pointer;
+    }
+
+    .placeholder svg {
+      width: 44px;
+      height: 44px;
+      color: var(--accent);
+    }
+
+    .placeholder p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .touch-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.35);
+      z-index: 20;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 16px;
+    }
+
+    .touch-lock-overlay.active {
+      display: flex;
+    }
+
+    .file-bar {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-file {
+      flex: 1;
+      background: var(--card);
+      border: 1px dashed var(--accent);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .btn-file:active {
+      transform: scale(0.98);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 11px 6px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .preset-btn.active {
+      background: var(--accent);
+      color: #090d16;
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .custom-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .custom-row input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .custom-row input:focus {
+      border-color: var(--accent);
+    }
+
+    .custom-row select {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .timer-box {
+      background: #090e1a;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .timer-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .timer-display {
+      font-size: 2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      letter-spacing: 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.5s linear;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #04101d;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-primary.running {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .extra-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-mini {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini:active {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 4px 8px 16px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <div class="brand">
+        <h1>VORTEXLOOP PRO</h1>
+        <span>BY : Dimas Anton Nugroho</span>
+      </div>
+      <div class="wake-badge" id="wakeStatus">Layar Tetap Nyala</div>
+    </div>
+
+    <div class="player-wrapper" id="playerWrapper">
+      <video id="videoPlayer" playsinline controls loop></video>
+
+      <div class="placeholder" id="placeholder" onclick="document.getElementById('videoInput').click()">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <p><strong style="color:#f8fafc;">Ketuk untuk Pilih Video MP4</strong><br/>Mendukung Visual + Audio HD</p>
+      </div>
+
+      <div class="touch-lock-overlay" id="touchLockOverlay">
+        <button class="btn-secondary" style="padding:8px 16px; font-size:0.8rem;" onclick="toggleTouchLock()">
+          🔓 Buka Kunci Layar
+        </button>
+      </div>
+    </div>
+
+    <div class="file-bar">
+      <input type="file" id="videoInput" accept="video/mp4,video/*" style="display:none" />
+      <button class="btn-file" onclick="document.getElementById('videoInput').click()">
+        📁 <span id="fileNameLabel">Pilih File Video MP4 dari HP</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">1. Pilih Durasi Auto Looping</div>
+
+      <div class="preset-grid">
+        <button class="preset-btn active" data-minutes="60" onclick="selectPreset(this, 60)">1 Jam</button>
+        <button class="preset-btn" data-minutes="120" onclick="selectPreset(this, 120)">2 Jam</button>
+        <button class="preset-btn" data-minutes="180" onclick="selectPreset(this, 180)">3 Jam</button>
+        <button class="preset-btn" data-minutes="0" onclick="selectPreset(this, 0)">∞ Bebas</button>
+      </div>
+
+      <div class="custom-row">
+        <input type="number" id="customDuration" min="1" placeholder="Ketik durasi lain (misal: 5)" oninput="applyCustomInput()" />
+        <select id="customUnit" onchange="applyCustomInput()">
+          <option value="hours" selected>Jam</option>
+          <option value="minutes">Menit</option>
+        </select>
+      </div>
+
+      <div class="timer-box">
+        <div class="timer-label" id="statusText">SIAP MEMUTAR LOOPING (1 JAM)</div>
+        <div class="timer-display" id="countdownDisplay">01:00:00</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="startStopBtn" onclick="toggleLooping()">▶ MULAI LOOPING</button>
+        <button class="btn-secondary" onclick="resetTimer()">RESET</button>
+      </div>
+
+      <div class="extra-tools">
+        <button class="btn-mini" onclick="enterFullscreen()">⛶ Layar Penuh</button>
+        <button class="btn-mini" onclick="toggleTouchLock()">🔒 Kunci Sentuhan</button>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      VortexLoop Pro • Pilih file video MP4 dari penyimpanan lokal lalu atur timer auto looping.
+    </div>
+  </div>
+
+  <script>
+    const videoInput = document.getElementById('videoInput');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const placeholder = document.getElementById('placeholder');
+    const fileNameLabel = document.getElementById('fileNameLabel');
+    const countdownDisplay = document.getElementById('countdownDisplay');
+    const statusText = document.getElementById('statusText');
+    const progressFill = document.getElementById('progressFill');
+    const startStopBtn = document.getElementById('startStopBtn');
+    const customDuration = document.getElementById('customDuration');
+    const customUnit = document.getElementById('customUnit');
+    const touchLockOverlay = document.getElementById('touchLockOverlay');
+    const playerWrapper = document.getElementById('playerWrapper');
+
+    let selectedSeconds = 60 * 60;
+    let remainingSeconds = selectedSeconds;
+    let isInfinite = false;
+    let isRunning = false;
+    let timerInterval = null;
+    let wakeLock = null;
+    let currentVideoURL = null;
+
+    videoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (currentVideoURL) URL.revokeObjectURL(currentVideoURL);
+      currentVideoURL = URL.createObjectURL(file);
+
+      videoPlayer.src = currentVideoURL;
+      videoPlayer.loop = true;
+      placeholder.style.display = 'none';
+
+      const shortName = file.name.length > 28 ? file.name.substring(0, 25) + '...' : file.name;
+      fileNameLabel.textContent = shortName;
+      resetTimer();
+    });
+
+    videoPlayer.addEventListener('ended', () => {
+      if (isRunning) {
+        videoPlayer.currentTime = 0;
+        videoPlayer.play();
+      }
+    });
+
+    function selectPreset(btn, minutes) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      customDuration.value = '';
+
+      if (minutes === 0) {
+        isInfinite = true;
+        selectedSeconds = 0;
+        remainingSeconds = 0;
+        countdownDisplay.textContent = '∞ : ∞ : ∞';
+        statusText.textContent = 'MODE LOOPING TANPA BATAS';
+        progressFill.style.width = '100%';
+      } else {
+        isInfinite = false;
+        selectedSeconds = minutes * 60;
+        remainingSeconds = selectedSeconds;
+        countdownDisplay.textContent = formatTime(remainingSeconds);
+        statusText.textContent = `TARGET LOOPING: ${minutes / 60} JAM`;
+        progressFill.style.width = '0%';
+      }
+
+      if (isRunning) stopLooping(false);
+    }
+
+    function applyCustomInput() {
+      const val = parseFloat(customDuration.value);
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+
+      if (!val || val <= 0) return;
+
+      isInfinite = false;
+      const unit = customUnit.value;
+      selectedSeconds = unit === 'hours' ? Math.round(val * 3600) : Math.round(val * 60);
+      remainingSeconds = selectedSeconds;
+
+      countdownDisplay.textContent = formatTime(remainingSeconds);
+      statusText.textContent = `TARGET MANUAL: ${val} ${unit === 'hours' ? 'JAM' : 'MENIT'}`;
+      progressFill.style.width = '0%';
+
+      if (isRunning) stopLooping(false);
+    }
+
+    async function toggleLooping() {
+      if (!videoPlayer.src) {
+        alert('Pilih file video MP4 dari HP terlebih dahulu!');
+        document.getElementById('videoInput').click();
+        return;
+      }
+
+      if (isRunning) {
+        stopLooping(false);
+      } else {
+        startLooping();
+      }
+    }
+
+    async function startLooping() {
+      if (!isInfinite && remainingSeconds <= 0) {
+        remainingSeconds = selectedSeconds;
+      }
+
+      try {
+        videoPlayer.loop = true;
+        await videoPlayer.play();
+      } catch (err) {
+        alert('Gagal memutar video. Pastikan format file adalah MP4 yang didukung HP.');
+        return;
+      }
+
+      isRunning = true;
+      startStopBtn.textContent = '⏹ HENTIKAN LOOPING';
+      startStopBtn.classList.add('running');
+      statusText.textContent = isInfinite ? 'SEDANG LOOPING TANPA BATAS...' : 'SEDANG AUTO LOOPING...';
+      requestWakeLock();
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (isInfinite) return;
+
+        remainingSeconds--;
+        countdownDisplay.textContent = formatTime(remainingSeconds);
+
+        const elapsed = selectedSeconds - remainingSeconds;
+        const pct = Math.min(100, (elapsed / selectedSeconds) * 100);
+        progressFill.style.width = pct + '%';
+
+        if (remainingSeconds <= 0) {
+          stopLooping(true);
+        }
+      }, 1000);
+    }
+
+    function stopLooping(isCompleted) {
+      isRunning = false;
+      clearInterval(timerInterval);
+      videoPlayer.pause();
+      releaseWakeLock();
+
+      startStopBtn.textContent = '▶ MULAI LOOPING';
+      startStopBtn.classList.remove('running');
+
+      if (isCompleted) {
+        videoPlayer.currentTime = 0;
+        statusText.textContent = '✅ SELESAI! WAKTU LOOPING HABIS';
+        progressFill.style.width = '100%';
+      } else {
+        statusText.textContent = 'LOOPING DIJEDA';
+      }
+    }
+
+    function resetTimer() {
+      stopLooping(false);
+      videoPlayer.currentTime = 0;
+      if (isInfinite) {
+        countdownDisplay.textContent = '∞ : ∞ : ∞';
+        statusText.textContent = 'SIAP LOOPING TANPA BATAS';
+        progressFill.style.width = '100%';
+      } else {
+        remainingSeconds = selectedSeconds;
+        countdownDisplay.textContent = formatTime(remainingSeconds);
+        statusText.textContent = 'SIAP MEMUTAR LOOPING';
+        progressFill.style.width = '0%';
+      }
+    }
+
+    function formatTime(totalSec) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    async function requestWakeLock() {
+      if ('wakeLock' in navigator) {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          document.getElementById('wakeStatus').textContent = '🔒 Layar Aktif';
+        } catch (e) {
+          document.getElementById('wakeStatus').textContent = 'Mode Standar';
+        }
+      }
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release().then(() => {
+          wakeLock = null;
+          document.getElementById('wakeStatus').textContent = 'Layar Tetap Nyala';
+        });
+      }
+    }
+
+    function enterFullscreen() {
+      if (videoPlayer.requestFullscreen) {
+        videoPlayer.requestFullscreen();
+      } else if (videoPlayer.webkitEnterFullscreen) {
+        videoPlayer.webkitEnterFullscreen();
+      } else if (playerWrapper.requestFullscreen) {
+        playerWrapper.requestFullscreen();
+      }
+    }
+
+    function toggleTouchLock() {
+      touchLockOverlay.classList.toggle('active');
+    }
+  </script>
+</body>
+</html>
